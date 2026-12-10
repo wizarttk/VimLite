@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VimLite Local Verification Fixture</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, sans-serif;
+        color: #1f2937;
+        background: #f8fafc;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 2147483640;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 20px;
+        background: #0f172a;
+        color: #f8fafc;
+      }
+      header a {
+        color: #93c5fd;
+        text-decoration: none;
+      }
+      main {
+        max-width: 1100px;
+        margin: 24px auto;
+        padding: 0 20px 80px;
+        display: grid;
+        gap: 24px;
+      }
+      section {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 20px;
+      }
+      .grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      button,
+      .pill {
+        padding: 8px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #fff;
+        color: #0f172a;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .scroll-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .scroll-box {
+        height: 240px;
+        overflow: auto;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 12px;
+      }
+      .wide-strip {
+        width: 1800px;
+        padding: 16px;
+        background: linear-gradient(90deg, #dbeafe, #fef3c7, #dcfce7);
+        border-radius: 6px;
+      }
+      .tall-list {
+        display: grid;
+        gap: 10px;
+      }
+      .row {
+        padding: 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      #status {
+        margin-left: auto;
+        font: 600 13px/1 ui-monospace, monospace;
+        color: #fde047;
+      }
+      input,
+      textarea {
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>VimLite Fixture</strong>
+      <a href="https://example.com" target="_self">Example Link</a>
+      <a href="https://developer.mozilla.org" target="_self">MDN</a>
+      <button type="button" id="top-btn">Header Button</button>
+      <span id="status">Ready</span>
+    </header>
+
+    <main>
+      <section>
+        <h2>1. Interactive Elements &amp; Input Guard</h2>
+        <div class="grid">
+          <button type="button" data-action="alpha">Button Alpha</button>
+          <button type="button" data-action="beta">Button Beta</button>
+          <div class="pill" id="pointer-div">Custom Pointer Div</div>
+          <a class="pill" id="hrefless-a">SPA Anchor (no href)</a>
+          <button type="button" disabled>Disabled Button</button>
+          <a class="pill" href="https://example.com/page-1">Link 1</a>
+          <a class="pill" href="https://example.com/page-2">Link 2</a>
+          <input type="text" placeholder="Type j/k/f here, press Esc to blur" />
+          <label><input type="checkbox" /> Toggle</label>
+          <div id="shadow-host"></div>
+        </div>
+      </section>
+
+      <section>
+        <h2>2. Scrollable Regions (Press f/F -> pick violet badge to lock or switch region)</h2>
+        <div class="scroll-grid">
+          <div class="scroll-box" id="nested-scroller">
+            <div class="wide-strip">Left Region — supports j/k/h/l/d/u/gg/G</div>
+            <div id="nested-items" class="tall-list" style="margin-top: 12px"></div>
+          </div>
+          <div class="scroll-box" id="nested-scroller-right">
+            <div id="nested-items-right" class="tall-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>3. Page Scroll &amp; Dense Link List</h2>
+        <div id="page-items" class="tall-list"></div>
+      </section>
+    </main>
+
+    <script>
+      const statusEl = document.getElementById("status");
+      function report(msg) {
+        statusEl.textContent = msg;
+      }
+
+      document.getElementById("top-btn").addEventListener("click", () => report("Clicked: Header Button"));
+      document.getElementById("pointer-div").addEventListener("click", () => report("Clicked: Custom Pointer Div"));
+      document.getElementById("hrefless-a").addEventListener("click", () => report("Clicked: SPA Anchor"));
+      document.querySelectorAll("button[data-action]").forEach((btn) => {
+        btn.addEventListener("click", () => report("Clicked: " + btn.dataset.action));
+      });
+
+      const shadowHost = document.getElementById("shadow-host");
+      const shadow = shadowHost.attachShadow({ mode: "open" });
+      const shadowBtn = document.createElement("button");
+      shadowBtn.textContent = "Shadow DOM Button";
+      shadowBtn.style.cssText =
+        "padding:8px 14px;border:1px solid #6366f1;border-radius:6px;background:#eef2ff;cursor:pointer;";
+      shadowBtn.addEventListener("click", () => report("Clicked: Shadow DOM Button"));
+      shadow.appendChild(shadowBtn);
+
+      const nested = document.getElementById("nested-items");
+      const nestedRight = document.getElementById("nested-items-right");
+      for (let i = 1; i <= 30; i++) {
+        const div = document.createElement("div");
+        div.className = "row";
+        const span = document.createElement("span");
+        span.textContent = "Left item #" + i;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "Select #" + i;
+        btn.addEventListener("click", () => report("Left #" + i));
+        div.append(span, btn);
+        nested.appendChild(div);
+
+        const divR = document.createElement("div");
+        divR.className = "row";
+        const spanR = document.createElement("span");
+        spanR.textContent = "Right item #" + i;
+        const btnR = document.createElement("button");
+        btnR.type = "button";
+        btnR.textContent = "Pick #" + i;
+        btnR.addEventListener("click", () => report("Right #" + i));
+        divR.append(spanR, btnR);
+        nestedRight.appendChild(divR);
+      }
+
+      const pageList = document.getElementById("page-items");
+      for (let i = 1; i <= 60; i++) {
+        const div = document.createElement("div");
+        div.className = "row";
+        const link = document.createElement("a");
+        link.href = "https://example.com/item/" + i;
+        link.textContent = "Article Link #" + i;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "Action #" + i;
+        btn.addEventListener("click", () => report("Page Action #" + i));
+        div.append(link, btn);
+        pageList.appendChild(div);
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VimLite</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --kbd-bg: #f1f5f9;
+        --kbd-border: #cbd5e1;
+        --track: #cbd5e1;
+        --accent: #10b981;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f172a;
+          --fg: #f1f5f9;
+          --muted: #94a3b8;
+          --border: #1e293b;
+          --kbd-bg: #1e293b;
+          --kbd-border: #334155;
+          --track: #334155;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        width: 276px;
+        padding: 14px 16px 16px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 13px/1.4 system-ui, -apple-system, sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 10px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .brand img {
+        width: 20px;
+        height: 20px;
+        display: block;
+      }
+      .brand strong {
+        font-size: 14px;
+        letter-spacing: 0.01em;
+      }
+      .site-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .site-host {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .switch {
+        appearance: none;
+        position: relative;
+        flex-shrink: 0;
+        width: 32px;
+        height: 18px;
+        margin: 0;
+        border-radius: 999px;
+        background: var(--track);
+        cursor: pointer;
+        transition: background-color 140ms ease;
+      }
+      .switch::after {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        transition: transform 140ms ease;
+      }
+      .switch:checked {
+        background: var(--accent);
+      }
+      .switch:checked::after {
+        transform: translateX(14px);
+      }
+      .switch:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .switch:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .list {
+        display: grid;
+        gap: 7px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .keys {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      kbd {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 22px;
+        height: 21px;
+        padding: 0 5px;
+        border-radius: 4px;
+        border: 1px solid var(--kbd-border);
+        background: var(--kbd-bg);
+        font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      .action {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+        text-align: right;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+      .dot-cur {
+        background: #facc15;
+      }
+      .dot-new {
+        background: #4ade80;
+      }
+      .dot-box {
+        background: #7c3aed;
+        border-radius: 999px;
+      }
+      .sep {
+        height: 1px;
+        background: var(--border);
+        margin: 2px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <img src="icons/icon-48.png" alt="VimLite" />
+        <strong>VimLite</strong>
+      </div>
+      <div class="site-bar">
+        <span id="site-host" class="site-host"></span>
+        <input
+          id="site-toggle"
+          class="switch"
+          type="checkbox"
+          role="switch"
+          aria-label="在当前域名启用 VimLite"
+        />
+      </div>
+    </header>
+
+    <div class="list">
+      <div class="row">
+        <span class="keys"><kbd>j</kbd><kbd>k</kbd><kbd>h</kbd><kbd>l</kbd></span>
+        <span class="action">下 / 上 / 左 / 右滚动（数字倍）</span>
+      </div>
+      <div class="row">
+        <span class="keys"><kbd>d</kbd><kbd>u</kbd></span>
+        <span class="action">向下 / 向上半页（数字倍）</span>
+      </div>
+      <div class="row">
+        <span class="keys"><kbd>gg</kbd><kbd>G</kbd></span>
+        <span class="action">顶部 / 底部</span>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="row">
+        <span class="keys"><kbd>f</kbd></span>
+        <span class="action"><span class="dot dot-cur"></span>当前页点击（末位大写新标签）</span>
+      </div>
+      <div class="row">
+        <span class="keys"><kbd>F</kbd></span>
+        <span class="action"><span class="dot dot-new"></span>后台新标签打开</span>
+      </div>
+      <div class="row">
+        <span class="keys"><kbd>f</kbd><kbd>F</kbd></span>
+        <span class="action"><span class="dot dot-box"></span>选中锁定滚动区域</span>
+      </div>
+
+      <div class="sep"></div>
+
+      <div class="row">
+        <span class="keys"><kbd>H</kbd><kbd>L</kbd></span>
+        <span class="action">网页后退 / 前进</span>
+      </div>
+      <div class="row">
+        <span class="keys"><kbd>x</kbd></span>
+        <span class="action">关闭当前标签页</span>
+      </div>
+      <div class="row">
+        <span class="keys"><kbd>i</kbd></span>
+        <span class="action">临时透传（Esc 退出）</span>
+      </div>
+      <div class="row">
+        <span class="keys"><kbd>Esc</kbd></span>
+        <span class="action">退出提示 / 透传 / 失焦</span>
+      </div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>
